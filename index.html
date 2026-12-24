@@ -14,8 +14,8 @@ button{font:inherit;color:inherit;background:rgba(255,255,255,.12);border:0;bord
 button.ativo{background:#8fd6ff;color:#06243a}
 #tela,.camada{position:fixed;top:0;left:0;right:0;bottom:0}
 #tela{display:-webkit-flex;display:flex;padding:4vmin;background-size:cover;background-position:center}
-#esq{width:50%;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;-webkit-justify-content:space-between;justify-content:space-between;padding-right:3vmin}
-#dir{width:50%;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;background:rgba(0,0,0,.28);border-radius:3vmin;padding:3vmin;min-height:0}
+#esq{width:64%;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;-webkit-justify-content:space-between;justify-content:space-between;padding-right:3vmin}
+#dir{width:36%;-webkit-align-self:flex-start;align-self:flex-start;max-height:62%;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;background:rgba(0,0,0,.28);border-radius:3vmin;padding:3vmin;min-height:0}
 #hora{font-size:18vmin;font-weight:200;line-height:1}
 #data{font-size:3.4vmin;color:#8fd6ff}
 #temp{font-size:10vmin;font-weight:200;line-height:1}
@@ -24,12 +24,15 @@ button.ativo{background:#8fd6ff;color:#06243a}
 .barra{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;-webkit-align-items:center;align-items:center;font-size:2.5vmin}
 .barra button{margin:0 1vmin 1vmin 0}
 .titulo{font-size:3vmin;margin:0 2vmin 1vmin 0;text-transform:capitalize}
+#mini{-webkit-flex:0 1 auto;flex:0 1 auto}
 .lista{-webkit-flex:1;flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch}
 .ev{display:block;width:100%;text-align:left;margin:0 0 1.2vmin;font-size:2.8vmin;background:rgba(255,255,255,.1)}
 .ev small{display:block;color:#b9d3e8;font-size:2.2vmin}
 .vazio{color:#b9d3e8;font-size:2.6vmin;padding:2vmin 0}
 .rodape{font-size:2.2vmin;text-align:right}
 .rodape button{background:none;color:rgba(255,255,255,.45);padding:1vmin}
+#abrir{width:100%;font-size:2.8vmin;margin-top:1vmin;-webkit-flex-shrink:0;flex-shrink:0}
+#sair{margin-left:auto;margin-right:0;background:#ff5a5f;color:#fff;font-weight:600;font-size:3.4vmin;padding:2.4vmin 5vmin}
 .camada{display:none;background:#0a1a2c;padding:3vmin;-webkit-flex-direction:column;flex-direction:column}
 .camada.aberta{display:-webkit-flex;display:flex}
 #grade{-webkit-flex:1;flex:1;min-height:0;display:grid;grid-template-columns:repeat(7,1fr);grid-template-rows:auto repeat(6,1fr);grid-gap:.6vmin}
@@ -46,8 +49,8 @@ button.ativo{background:#8fd6ff;color:#06243a}
 .caixa .barra{margin-top:2vmin}
 @media (orientation:portrait){
 #tela{-webkit-flex-direction:column;flex-direction:column}
-#esq{width:100%;height:50%;padding:0 0 2vmin}
-#dir{width:100%;height:50%}
+#esq{width:100%;height:68%;padding:0 0 2vmin}
+#dir{width:100%;max-height:32%}
 }
 </style>
 </head>
@@ -59,11 +62,9 @@ button.ativo{background:#8fd6ff;color:#06243a}
     <div id="luzes">luzes em breve</div>
   </div>
   <div id="dir">
-    <div class="barra">
-      <button data-v="dia">Hoje</button><button data-v="semana">Semana</button><button data-v="mes">Mês</button>
-      <button id="novo">＋</button><button id="abrir">⤢ Abrir</button>
-    </div>
+    <div class="titulo">Hoje</div>
     <div id="mini" class="lista"><div class="vazio">Toque em configurar</div></div>
+    <button id="abrir">⤢ Abrir agenda</button>
     <div class="rodape"><button id="bfundo">fundo</button><button id="cfg">configurar</button></div>
   </div>
 </div>
@@ -98,6 +99,7 @@ button.ativo{background:#8fd6ff;color:#06243a}
       <button data-f="poente">Pôr do sol</button><button data-f="roxo">Roxo</button><button data-f="preto">Preto</button>
     </div>
     <label>Foto do iPad<br><input type="file" id="foto" accept="image/*"></label>
+    <div class="barra"><button data-m="inteira">Foto inteira</button><button data-m="preencher">Preencher a tela</button></div>
     <div class="barra"><button id="link">Usar link de imagem</button><button id="fechar">Fechar</button></div>
   </div>
 </div>
@@ -140,12 +142,16 @@ function hm(ms){ var d = br(ms); return dois(d.getUTCHours()) + ':' + dois(d.get
 // ---------- relógio, fundo e clima ----------
 function aplicarFundo(){
   var f = ler('fundo') || 'auto', h = br(agora()).getUTCHours(), v;
-  if (f === 'foto' && ler('foto')) v = 'linear-gradient(rgba(0,0,0,.35),rgba(0,0,0,.35)),url("' + ler('foto') + '")';
-  else v = FUNDOS[f] || HORARIOS[h < 5 ? 'noite' : h < 11 ? 'manha' : h < 17 ? 'tarde' : h < 19 ? 'fim' : 'noite'];
+  if (f === 'foto' && ler('foto')) {
+    var u = 'url("' + ler('foto') + '")', veu = 'linear-gradient(rgba(0,0,0,.3),rgba(0,0,0,.3))';
+    if (ler('modo') === 'preencher') v = veu + ',' + u + ' center / cover no-repeat';
+    // foto inteira, com ela mesma escurecida preenchendo as sobras
+    else v = veu + ',' + u + ' center / contain no-repeat,linear-gradient(rgba(0,0,0,.6),rgba(0,0,0,.6)),' + u + ' center / cover no-repeat';
+  } else v = FUNDOS[f] || HORARIOS[h < 5 ? 'noite' : h < 11 ? 'manha' : h < 17 ? 'tarde' : h < 19 ? 'fim' : 'noite'];
   if (v === ultimoFundo) return;
   ultimoFundo = v;
   var s = el('tela').style;
-  s.background = v; s.backgroundSize = 'cover'; s.backgroundPosition = 'center';
+  s.background = v;
 }
 
 function relogio(){
@@ -221,6 +227,7 @@ function atualizar(){
     relogio();
     if (chave !== intervalo().join()) return; // já trocou de visão
     eventos = r.eventos; desenhar();
+    if (visao === 'dia' && ancora === null) listar(el('mini'));
   }, function(){ aviso('Sem resposta do Apps Script'); });
 }
 
@@ -279,7 +286,6 @@ function desenhar(){
   el('grade').style.display = visao === 'mes' ? 'grid' : 'none';
   el('longa').style.display = visao === 'mes' ? 'none' : 'block';
   if (!ler('url')) return;
-  listar(el('mini'));
   if (visao === 'mes') desenharGrade(); else listar(el('longa'));
 }
 
@@ -349,36 +355,69 @@ el('fa').onchange = function(){ el('horas').style.display = this.checked ? 'none
 // ---------- botões ----------
 cada('[data-v]', function(b){ b.onclick = function(){ trocar(b.getAttribute('data-v')); }; });
 el('abrir').onclick = function(){ mostrarCamada('cheia', true); desenhar(); };
-el('sair').onclick = function(){ mostrarCamada('cheia', false); ancora = null; trocar(visao); };
+el('sair').onclick = function(){ mostrarCamada('cheia', false); ancora = null; trocar('dia'); };
 el('ant').onclick = function(){ andar(-1); };
 el('prox').onclick = function(){ andar(1); };
 el('atual').onclick = function(){ ancora = null; trocar(visao); };
-el('novo').onclick = el('novo2').onclick = function(){ abrirForm(null); };
+el('novo2').onclick = function(){ abrirForm(null); };
 el('bfundo').onclick = function(){ mostrarCamada('fundos', true); };
 el('fechar').onclick = function(){ mostrarCamada('fundos', false); };
 function usarFundo(f){ gravar('fundo', f); ultimoFundo = null; aplicarFundo(); mostrarCamada('fundos', false); }
+cada('[data-m]', function(b){ b.onclick = function(){ gravar('modo', b.getAttribute('data-m')); if (ler('foto')) usarFundo('foto'); else alert('Escolha uma foto primeiro'); }; });
 cada('[data-f]', function(b){ b.onclick = function(){ usarFundo(b.getAttribute('data-f')); }; });
 el('link').onclick = function(){
   var u = prompt('Link direto da imagem (https)', '');
   if (u && gravar('foto', u.trim().replace(/"/g, '%22'))) usarFundo('foto');
 };
+// lê a orientação gravada pela câmera (EXIF)
+function orientacao(buf){
+  var v = new DataView(buf), i = 2, marca, ini, le, ifd, n, k;
+  if (v.byteLength < 4 || v.getUint16(0) !== 0xFFD8) return 1;
+  while (i + 10 < v.byteLength) {
+    marca = v.getUint16(i);
+    if (marca === 0xFFE1 && v.getUint32(i + 4) === 0x45786966) {
+      ini = i + 10; le = v.getUint16(ini) === 0x4949;
+      ifd = ini + v.getUint32(ini + 4, le); n = v.getUint16(ifd, le);
+      for (k = 0; k < n; k++) if (v.getUint16(ifd + 2 + k * 12, le) === 0x0112) return v.getUint16(ifd + 10 + k * 12, le);
+      return 1;
+    }
+    if ((marca & 0xFF00) !== 0xFF00) break;
+    i += 2 + v.getUint16(i + 2);
+  }
+  return 1;
+}
+
 el('foto').onchange = function(){
   var arq = this.files[0], campo = this;
   if (!arq) return;
-  var leitor = new FileReader();
-  leitor.onload = function(){
-    var img = new Image();
-    img.onload = function(){
-      var k = Math.min(1, 1280 / Math.max(img.width, img.height)), c = document.createElement('canvas');
-      c.width = img.width * k; c.height = img.height * k;
-      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-      if (gravar('foto', c.toDataURL('image/jpeg', 0.75))) usarFundo('foto');
-      else alert('Não coube na memória, tente outra foto');
-      campo.value = '';
+  var exif = new FileReader();
+  exif.onload = function(){
+    var giro = 1;
+    // navegadores novos já giram sozinhos; o iOS 12 não
+    if (getComputedStyle(document.body).imageOrientation !== 'from-image') {
+      try { giro = orientacao(exif.result); } catch(e) {}
+    }
+    var leitor = new FileReader();
+    leitor.onload = function(){
+      var img = new Image();
+      img.onload = function(){
+        var k = Math.min(1, 1280 / Math.max(img.width, img.height)), w = Math.round(img.width * k), h = Math.round(img.height * k);
+        var c = document.createElement('canvas'), deitado = giro === 6 || giro === 8;
+        c.width = deitado ? h : w; c.height = deitado ? w : h;
+        var g = c.getContext('2d');
+        if (giro === 3) { g.translate(w, h); g.rotate(Math.PI); }
+        if (giro === 6) { g.translate(h, 0); g.rotate(Math.PI / 2); }
+        if (giro === 8) { g.translate(0, w); g.rotate(-Math.PI / 2); }
+        g.drawImage(img, 0, 0, w, h);
+        if (gravar('foto', c.toDataURL('image/jpeg', 0.75))) usarFundo('foto');
+        else alert('Não coube na memória, tente outra foto');
+        campo.value = '';
+      };
+      img.src = leitor.result;
     };
-    img.src = leitor.result;
+    leitor.readAsDataURL(arq);
   };
-  leitor.readAsDataURL(arq);
+  exif.readAsArrayBuffer(arq);
 };
 el('cfg').onclick = function(){
   var url = prompt('Link do Apps Script (termina em /exec)', ler('url'));
