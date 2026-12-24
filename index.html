@@ -20,7 +20,9 @@ button.ativo{background:#8fd6ff;color:#06243a}
 #data{font-size:3.4vmin;color:#8fd6ff}
 #temp{font-size:10vmin;font-weight:200;line-height:1}
 #cond,#prev{font-size:2.8vmin;color:#d5e6f3}
-#luzes{border:2px dashed rgba(255,255,255,.22);border-radius:3vmin;height:18vmin;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center;color:rgba(255,255,255,.4);font-size:2.6vmin}
+#luzes{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;font-size:2.8vmin;color:#c5d8e8}
+#luzes button{-webkit-flex:1 0 28%;flex:1 0 28%;margin:0 1.2vmin 1.2vmin 0;height:12vmin;border-radius:3vmin;background:rgba(0,0,0,.3)}
+#luzes button.ativo{background:#ffd666;color:#3a2a00}
 .barra{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;-webkit-align-items:center;align-items:center;font-size:2.5vmin}
 .barra button{margin:0 1vmin 1vmin 0}
 .titulo{font-size:3vmin;margin:0 2vmin 1vmin 0;text-transform:capitalize}
@@ -59,7 +61,7 @@ button.ativo{background:#8fd6ff;color:#06243a}
   <div id="esq">
     <div><div id="hora">--:--</div><div id="data"></div></div>
     <div><div id="temp">--°</div><div id="cond"></div><div id="prev"></div></div>
-    <div id="luzes">luzes em breve</div>
+    <div id="luzes"></div>
   </div>
   <div id="dir">
     <div class="titulo">Hoje</div>
@@ -229,6 +231,47 @@ function atualizar(){
     eventos = r.eventos; desenhar();
     if (visao === 'dia' && ancora === null) listar(el('mini'));
   }, function(){ aviso('Sem resposta do Apps Script'); });
+}
+
+// ---------- luzes ----------
+var comodos = [], mudando = false, versaoLuz = 0;
+function avisoLuz(texto){ el('luzes').innerHTML = ''; el('luzes').appendChild(no('div','',texto)); }
+
+function desenharLuzes(){
+  var box = el('luzes');
+  box.innerHTML = '';
+  comodos.forEach(function(c){
+    var b = no('button', c.ligado ? 'ativo' : '', '💡 ' + c.nome + (c.online ? '' : ' (offline)'));
+    b.onclick = function(){ acender(c.nome, !c.ligado); };
+    box.appendChild(b);
+  });
+  if (!comodos.length) return;
+  var t = no('button', '', 'Apagar tudo');
+  t.onclick = function(){ acender('*', false); };
+  box.appendChild(t);
+}
+
+function luzes(){
+  if (!ler('url') || mudando) return;
+  var versao = versaoLuz;
+  chamar({ acao: 'luzes' }, function(r){
+    if (versao !== versaoLuz) return; // resposta antiga
+    if (!r.comodos) { avisoLuz('Luzes: ' + (r.erro === true ? 'senha incorreta' : r.erro || 'atualize o Apps Script')); return; }
+    comodos = r.comodos; desenharLuzes();
+  }, function(){ avisoLuz('Luzes: sem resposta'); });
+}
+
+function acender(nome, ligar){
+  if (mudando) return;
+  mudando = true; versaoLuz++;
+  // muda o botão na hora e confirma com a resposta
+  comodos.forEach(function(c){ if (c.online && (nome === '*' || c.nome === nome)) c.ligado = ligar; });
+  desenharLuzes();
+  chamar({ acao: 'luz', comodo: nome, ligar: ligar ? 1 : 0 }, function(r){
+    mudando = false;
+    if (!r.comodos) { alert(r.erro || 'Não consegui mudar a luz'); luzes(); return; }
+    comodos = r.comodos; desenharLuzes();
+  }, function(){ mudando = false; alert('Sem resposta'); luzes(); });
 }
 
 // ---------- desenho da agenda ----------
@@ -425,13 +468,14 @@ el('cfg').onclick = function(){
   var senha = prompt('Senha do painel', ler('senha'));
   if (senha === null) return;
   gravar('url', url.trim()); gravar('senha', senha);
-  atualizar();
+  atualizar(); luzes();
 };
 
-relogio(); desenhar(); climaDireto(); atualizar();
+relogio(); desenhar(); climaDireto(); atualizar(); luzes();
 setInterval(relogio, 1000);
 setInterval(climaDireto, 15 * 60 * 1000);
 setInterval(atualizar, 5 * 60 * 1000);
+setInterval(luzes, 60 * 1000);
 </script>
 </body>
 </html>
