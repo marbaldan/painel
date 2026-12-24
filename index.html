@@ -7,28 +7,47 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <title>Casa</title>
 <style>
-html,body{margin:0;height:100%;overflow:hidden;background:#07121f;color:#eaf6ff;font-family:-apple-system,Helvetica,Arial,sans-serif;-webkit-user-select:none}
-#tela{display:-webkit-flex;display:flex;position:fixed;top:0;left:0;right:0;bottom:0;padding:5vw 4vw;box-sizing:border-box;background:linear-gradient(135deg,#0b1d33,#123a5a 55%,#1b5a6e)}
-#tela.manha{background:linear-gradient(135deg,#16324f,#3b6e8f 55%,#b9785a)}
-#tela.tarde{background:linear-gradient(135deg,#0f3057,#1d6fa0 55%,#2f9c95)}
-#tela.fim{background:linear-gradient(135deg,#23193f,#6b3a63 55%,#c2603f)}
-#tela.noite{background:linear-gradient(135deg,#02060d,#0b1a30 55%,#1c2450)}
-#esq{width:55%;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;-webkit-justify-content:space-between;justify-content:space-between}
-#dir{width:45%;padding-left:4vw;border-left:1px solid rgba(255,255,255,.18);overflow:auto}
-#hora{font-size:15vw;font-weight:200;line-height:1}
-#data{font-size:2.6vw;color:#8fd6ff;margin-top:1vw}
-#temp{font-size:8vw;font-weight:200}
-#cond,#prev{font-size:2.4vw;color:#c5d8e8}
-h2{font-size:2vw;letter-spacing:.3em;color:#8fd6ff;font-weight:500;margin:0 0 2vw}
-.ev{margin-bottom:2.4vw;font-size:2.5vw}
-.ev small{display:block;color:#c5d8e8;font-size:1.9vw;margin-bottom:.4vw}
-#cfg{font-size:1.8vw;color:rgba(255,255,255,.35);margin-top:3vw}
+*{box-sizing:border-box;-webkit-tap-highlight-color:rgba(255,255,255,.1)}
+html,body{margin:0;height:100%;overflow:hidden;background:#07121f;color:#eef7ff;font-family:-apple-system,Helvetica,Arial,sans-serif;-webkit-user-select:none}
+input{-webkit-user-select:text}
+button{font:inherit;color:inherit;background:rgba(255,255,255,.12);border:0;border-radius:1.4vmin;padding:1.4vmin 2.4vmin;cursor:pointer}
+button.ativo{background:#8fd6ff;color:#06243a}
+#tela,.camada{position:fixed;top:0;left:0;right:0;bottom:0}
+#tela{display:-webkit-flex;display:flex;padding:4vmin;background-size:cover;background-position:center}
+#esq{width:50%;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;-webkit-justify-content:space-between;justify-content:space-between;padding-right:3vmin}
+#dir{width:50%;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;background:rgba(0,0,0,.28);border-radius:3vmin;padding:3vmin;min-height:0}
+#hora{font-size:18vmin;font-weight:200;line-height:1}
+#data{font-size:3.4vmin;color:#8fd6ff}
+#temp{font-size:10vmin;font-weight:200;line-height:1}
+#cond,#prev{font-size:2.8vmin;color:#d5e6f3}
+#luzes{border:2px dashed rgba(255,255,255,.22);border-radius:3vmin;height:18vmin;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center;color:rgba(255,255,255,.4);font-size:2.6vmin}
+.barra{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;-webkit-align-items:center;align-items:center;font-size:2.5vmin}
+.barra button{margin:0 1vmin 1vmin 0}
+.titulo{font-size:3vmin;margin:0 2vmin 1vmin 0;text-transform:capitalize}
+.lista{-webkit-flex:1;flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch}
+.ev{display:block;width:100%;text-align:left;margin:0 0 1.2vmin;font-size:2.8vmin;background:rgba(255,255,255,.1)}
+.ev small{display:block;color:#b9d3e8;font-size:2.2vmin}
+.vazio{color:#b9d3e8;font-size:2.6vmin;padding:2vmin 0}
+.rodape{font-size:2.2vmin;text-align:right}
+.rodape button{background:none;color:rgba(255,255,255,.45);padding:1vmin}
+.camada{display:none;background:#0a1a2c;padding:3vmin;-webkit-flex-direction:column;flex-direction:column}
+.camada.aberta{display:-webkit-flex;display:flex}
+#grade{-webkit-flex:1;flex:1;min-height:0;display:grid;grid-template-columns:repeat(7,1fr);grid-template-rows:auto repeat(6,1fr);grid-gap:.6vmin}
+.semana{text-align:center;color:#8fd6ff;font-size:2.2vmin;text-transform:capitalize}
+.dia{background:rgba(255,255,255,.07);border-radius:1vmin;padding:.8vmin;overflow:hidden;min-height:0;font-size:1.9vmin}
+.dia b{font-size:2.3vmin}
+.dia.fora{opacity:.4}
+.dia.hoje{outline:2px solid #8fd6ff}
+.dia div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:rgba(143,214,255,.2);border-radius:.6vmin;padding:0 .5vmin;margin-top:.4vmin}
+.caixa{width:100%;max-width:640px;margin:0 auto;overflow:auto;-webkit-overflow-scrolling:touch;font-size:2.8vmin}
+.caixa label{display:block;margin:0 0 2vmin}
+.caixa input[type=text],.caixa input[type=date],.caixa input[type=time]{display:block;width:100%;margin-top:.8vmin;font:inherit;padding:1.6vmin;border:0;border-radius:1.2vmin;background:#fff;color:#000;-webkit-appearance:none;min-height:7vmin}
+.caixa input[type=checkbox]{width:3.5vmin;height:3.5vmin;vertical-align:middle}
+.caixa .barra{margin-top:2vmin}
 @media (orientation:portrait){
 #tela{-webkit-flex-direction:column;flex-direction:column}
-#esq{width:100%;height:55%}
-#dir{width:100%;height:45%;padding:4vw 0 0;border-left:0;border-top:1px solid rgba(255,255,255,.18)}
-#hora{font-size:28vw}#data{font-size:5vw}#temp{font-size:15vw}#cond,#prev{font-size:4.2vw}
-h2{font-size:3.6vw}.ev{font-size:4.4vw}.ev small,#cfg{font-size:3.3vw}
+#esq{width:100%;height:50%;padding:0 0 2vmin}
+#dir{width:100%;height:50%}
 }
 </style>
 </head>
@@ -37,28 +56,103 @@ h2{font-size:3.6vw}.ev{font-size:4.4vw}.ev small,#cfg{font-size:3.3vw}
   <div id="esq">
     <div><div id="hora">--:--</div><div id="data"></div></div>
     <div><div id="temp">--°</div><div id="cond"></div><div id="prev"></div></div>
+    <div id="luzes">luzes em breve</div>
   </div>
-  <div id="dir"><h2>AGENDA</h2><div id="agenda">Toque em configurar</div><div id="cfg">configurar</div></div>
+  <div id="dir">
+    <div class="barra">
+      <button data-v="dia">Hoje</button><button data-v="semana">Semana</button><button data-v="mes">Mês</button>
+      <button id="novo">＋</button><button id="abrir">⤢ Abrir</button>
+    </div>
+    <div id="mini" class="lista"><div class="vazio">Toque em configurar</div></div>
+    <div class="rodape"><button id="bfundo">fundo</button><button id="cfg">configurar</button></div>
+  </div>
 </div>
+
+<div id="cheia" class="camada">
+  <div class="barra">
+    <span id="titulo" class="titulo"></span>
+    <button id="ant">‹</button><button id="atual">Hoje</button><button id="prox">›</button>
+    <button data-v="dia">Dia</button><button data-v="semana">Semana</button><button data-v="mes">Mês</button>
+    <button id="novo2">＋ Evento</button><button id="sair">✕ Sair</button>
+  </div>
+  <div id="grade"></div>
+  <div id="longa" class="lista"></div>
+</div>
+
+<div id="form" class="camada">
+  <div class="caixa">
+    <h2 id="ftit"></h2>
+    <label>Título<input type="text" id="ft"></label>
+    <label>Data<input type="date" id="fd"></label>
+    <label><input type="checkbox" id="fa"> Dia inteiro</label>
+    <div id="horas"><label>Começa<input type="time" id="fi"></label><label>Termina<input type="time" id="ff"></label></div>
+    <div class="barra"><button id="salvar" class="ativo">Salvar</button><button id="excluir">Excluir</button><button id="cancelar">Cancelar</button></div>
+  </div>
+</div>
+
+<div id="fundos" class="camada">
+  <div class="caixa">
+    <h2>Fundo da tela</h2>
+    <div class="barra">
+      <button data-f="auto">Automático</button><button data-f="oceano">Oceano</button><button data-f="floresta">Floresta</button>
+      <button data-f="poente">Pôr do sol</button><button data-f="roxo">Roxo</button><button data-f="preto">Preto</button>
+    </div>
+    <label>Foto do iPad<br><input type="file" id="foto" accept="image/*"></label>
+    <div class="barra"><button id="link">Usar link de imagem</button><button id="fechar">Fechar</button></div>
+  </div>
+</div>
+
 <script>
 // ES5 de propósito: o Safari do iOS 12 não entende sintaxe mais nova
-var LAT = -23.62, LON = -46.68; // zona sul de São Paulo
+var LAT = -23.62, LON = -46.68;
 var DIAS = ['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
 var MESES = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+var DIA = 86400000, TRES = 3 * 3600000;
+var FUNDOS = {
+  auto: '', preto: '#000',
+  oceano: 'linear-gradient(135deg,#021b35,#0b5c8a 55%,#2aa6a1)',
+  floresta: 'linear-gradient(135deg,#08160f,#1d4d34 55%,#5f8c4a)',
+  poente: 'linear-gradient(135deg,#23193f,#8a3f66 55%,#e07a45)',
+  roxo: 'linear-gradient(135deg,#0d0b25,#3b2a7a 55%,#8a5cc2)'
+};
+var HORARIOS = {
+  manha: 'linear-gradient(135deg,#16324f,#3b6e8f 55%,#b9785a)',
+  tarde: 'linear-gradient(135deg,#0f3057,#1d6fa0 55%,#2f9c95)',
+  fim: 'linear-gradient(135deg,#23193f,#6b3a63 55%,#c2603f)',
+  noite: 'linear-gradient(135deg,#02060d,#0b1a30 55%,#1c2450)'
+};
+var ajuste = 0, visao = 'dia', ancora = null, eventos = [], editando = null, pedido = 0, ultimoFundo = null, ocupado = false;
+
 function el(id){ return document.getElementById(id); }
+function cada(sel, fn){ Array.prototype.forEach.call(document.querySelectorAll(sel), fn); }
 function dois(n){ return (n < 10 ? '0' : '') + n; }
 function ler(k){ try { return localStorage.getItem(k) || ''; } catch(e) { return ''; } }
+function gravar(k, v){ try { localStorage.setItem(k, v); return true; } catch(e) { return false; } }
+function no(tag, classe, texto){ var n = document.createElement(tag); if (classe) n.className = classe; if (texto !== undefined) n.textContent = texto; return n; }
 
-var ajuste = 0; // diferença entre o relógio do Google e o do iPad
-// Brasília é UTC-3; depois disto use sempre os métodos getUTC*
-function brasilia(ms){ return new Date(ms - 3 * 60 * 60 * 1000); }
-function periodo(h){ return h < 5 ? 'noite' : h < 11 ? 'manha' : h < 17 ? 'tarde' : h < 19 ? 'fim' : 'noite'; }
+// Datas sempre em Brasília (UTC-3): use só os métodos getUTC*
+function br(ms){ return new Date(ms - TRES); }
+function agora(){ return Date.now() + ajuste; }
+function inicioDia(ms){ var d = br(ms); return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()) + TRES; }
+function iso(ms){ var d = br(ms); return d.getUTCFullYear() + '-' + dois(d.getUTCMonth()+1) + '-' + dois(d.getUTCDate()); }
+function hm(ms){ var d = br(ms); return dois(d.getUTCHours()) + ':' + dois(d.getUTCMinutes()); }
+
+// ---------- relógio, fundo e clima ----------
+function aplicarFundo(){
+  var f = ler('fundo') || 'auto', h = br(agora()).getUTCHours(), v;
+  if (f === 'foto' && ler('foto')) v = 'linear-gradient(rgba(0,0,0,.35),rgba(0,0,0,.35)),url("' + ler('foto') + '")';
+  else v = FUNDOS[f] || HORARIOS[h < 5 ? 'noite' : h < 11 ? 'manha' : h < 17 ? 'tarde' : h < 19 ? 'fim' : 'noite'];
+  if (v === ultimoFundo) return;
+  ultimoFundo = v;
+  var s = el('tela').style;
+  s.background = v; s.backgroundSize = 'cover'; s.backgroundPosition = 'center';
+}
 
 function relogio(){
-  var d = brasilia(Date.now() + ajuste);
-  el('tela').className = periodo(d.getUTCHours());
+  var d = br(agora());
   el('hora').textContent = dois(d.getUTCHours()) + ':' + dois(d.getUTCMinutes());
   el('data').textContent = DIAS[d.getUTCDay()] + ', ' + d.getUTCDate() + ' de ' + MESES[d.getUTCMonth()];
+  aplicarFundo();
 }
 
 function descricao(c){
@@ -68,71 +162,237 @@ function descricao(c){
   if (c <= 48) return 'neblina';
   if (c <= 57) return 'garoa';
   if (c <= 67) return 'chuva';
-  if (c <= 77) return 'neve';
   if (c <= 82) return 'pancadas de chuva';
   return 'tempestade';
 }
 
-function clima(){
+function mostrarClima(j){
+  var d = j.daily;
+  el('temp').textContent = Math.round(j.current_weather.temperature) + '°';
+  el('cond').textContent = descricao(j.current_weather.weathercode);
+  el('prev').textContent = 'mín ' + Math.round(d.temperature_2m_min[0]) + '°  máx ' +
+    Math.round(d.temperature_2m_max[0]) + '°  chuva ' + d.precipitation_probability_max[0] + '%';
+}
+
+function climaDireto(){
+  if (ler('url')) return; // depois de configurado, o clima vem pelo Google
   var x = new XMLHttpRequest();
   x.open('GET', 'https://api.open-meteo.com/v1/forecast?latitude=' + LAT + '&longitude=' + LON +
     '&current_weather=true&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=America%2FSao_Paulo');
-  x.onload = function(){
-    if (x.status === 200) mostrarClima(JSON.parse(x.responseText));
-  };
+  x.onload = function(){ if (x.status === 200) mostrarClima(JSON.parse(x.responseText)); };
   x.send();
 }
 
-function mostrarClima(j){
-    var d = j.daily;
-    el('temp').textContent = Math.round(j.current_weather.temperature) + '°';
-    el('cond').textContent = descricao(j.current_weather.weathercode);
-    el('prev').textContent = 'mín ' + Math.round(d.temperature_2m_min[0]) + '°  máx ' +
-      Math.round(d.temperature_2m_max[0]) + '°  chuva ' + d.precipitation_probability_max[0] + '%';
-}
-
-function mostrar(r){
-  if (r.agora) { ajuste = r.agora - Date.now(); relogio(); }
-  if (r.clima) mostrarClima(r.clima);
-  var lista = r.eventos;
-  var box = el('agenda');
-  box.innerHTML = '';
-  if (r.erro) { box.textContent = 'Senha incorreta'; return; }
-  if (!lista.length) { box.textContent = 'Nada nos próximos dias'; return; }
-  lista.forEach(function(e){
-    var d = brasilia(e.inicio), item = document.createElement('div'), q = document.createElement('small');
-    item.className = 'ev';
-    q.textContent = DIAS[d.getUTCDay()] + ' ' + dois(d.getUTCDate()) + '/' + dois(d.getUTCMonth()+1) +
-      (e.diaTodo ? '' : ' · ' + dois(d.getUTCHours()) + ':' + dois(d.getUTCMinutes()));
-    item.appendChild(q);
-    item.appendChild(document.createTextNode(e.titulo));
-    box.appendChild(item);
-  });
-}
-
-function agenda(){
-  var url = ler('url'), senha = ler('senha');
-  if (!url) return;
-  var s = document.createElement('script');
-  s.src = url + '?callback=mostrar&senha=' + encodeURIComponent(senha) + '&t=' + Date.now();
-  s.onload = function(){ document.body.removeChild(s); };
-  s.onerror = function(){ el('agenda').textContent = 'Sem resposta do Apps Script'; document.body.removeChild(s); };
+// ---------- conversa com o Apps Script ----------
+function chamar(params, pronto, falhou){
+  var nome = 'cb' + (++pedido), s = document.createElement('script'), q = [], k, fim = false;
+  params.callback = nome; params.senha = ler('senha'); params.t = Date.now();
+  for (k in params) q.push(k + '=' + encodeURIComponent(params[k]));
+  function limpar(){ fim = true; clearTimeout(prazo); window[nome] = function(){}; if (s.parentNode) s.parentNode.removeChild(s); }
+  var prazo = setTimeout(function(){ if (!fim) { limpar(); falhou(); } }, 25000);
+  window[nome] = function(r){ limpar(); pronto(r); };
+  s.onerror = function(){ limpar(); falhou(); };
+  s.src = ler('url') + '?' + q.join('&');
   document.body.appendChild(s);
 }
 
+function intervalo(){
+  var hoje = inicioDia(agora()), base = ancora === null ? hoje : ancora, d;
+  if (visao === 'dia') return [base, base + DIA];
+  if (visao === 'semana') return [base, base + 7 * DIA];
+  d = br(base);
+  var primeiro = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1) + TRES;
+  var grade = primeiro - br(primeiro).getUTCDay() * DIA;
+  return [grade, grade + 42 * DIA];
+}
+
+function aviso(texto){
+  el('mini').innerHTML = ''; el('mini').appendChild(no('div','vazio',texto));
+}
+
+function atualizar(){
+  if (!ler('url')) return;
+  var faixa = intervalo(), chave = faixa.join();
+  chamar({ de: faixa[0], ate: faixa[1] }, function(r){
+    if (r.erro) { aviso(r.erro === true ? 'Senha incorreta' : r.erro); return; }
+    if (!r.eventos) { aviso('Atualize o Apps Script (nova versão)'); return; }
+    if (r.agora) ajuste = r.agora - Date.now();
+    if (r.clima) mostrarClima(r.clima);
+    relogio();
+    if (chave !== intervalo().join()) return; // já trocou de visão
+    eventos = r.eventos; desenhar();
+  }, function(){ aviso('Sem resposta do Apps Script'); });
+}
+
+// ---------- desenho da agenda ----------
+function doDia(ms){
+  return eventos.filter(function(e){ return e.inicio < ms + DIA && (e.fim > ms || e.inicio >= ms); });
+}
+
+function botaoEvento(e){
+  var b = no('button','ev'), q = e.diaTodo ? 'dia inteiro' : hm(e.inicio) + ' às ' + hm(e.fim);
+  b.appendChild(no('small','',q + (e.repete ? ' · repete' : '')));
+  b.appendChild(document.createTextNode(e.titulo || '(sem título)'));
+  b.onclick = function(){ abrirForm(e); };
+  return b;
+}
+
+function listar(box){
+  var f = intervalo(), de = f[0], ate = f[1], algum = false, d, t, evs;
+  if (visao === 'mes') {
+    d = br(ancora === null ? inicioDia(agora()) : ancora);
+    de = Math.max(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1) + TRES, ancora === null ? inicioDia(agora()) : 0);
+    ate = Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1) + TRES;
+  }
+  box.innerHTML = '';
+  for (t = de; t < ate; t += DIA) {
+    evs = doDia(t);
+    if (!evs.length) continue;
+    algum = true;
+    if (visao !== 'dia') box.appendChild(no('div','vazio', DIAS[br(t).getUTCDay()] + ', ' + dois(br(t).getUTCDate()) + '/' + dois(br(t).getUTCMonth()+1)));
+    evs.forEach(function(e){ box.appendChild(botaoEvento(e)); });
+  }
+  if (!algum) box.appendChild(no('div','vazio','Nada marcado'));
+}
+
+function desenharGrade(){
+  var g = el('grade'), f = intervalo(), mes = br(ancora === null ? agora() : ancora).getUTCMonth(), hoje = inicioDia(agora());
+  g.innerHTML = '';
+  DIAS.forEach(function(n){ g.appendChild(no('div','semana', n.slice(0,3))); });
+  for (var t = f[0]; t < f[1]; t += DIA) (function(t){
+    var c = no('div', 'dia' + (br(t).getUTCMonth() !== mes ? ' fora' : '') + (t === hoje ? ' hoje' : ''));
+    c.appendChild(no('b','', br(t).getUTCDate()));
+    var evs = doDia(t);
+    evs.slice(0,3).forEach(function(e){ c.appendChild(no('div','',(e.diaTodo ? '' : hm(e.inicio) + ' ') + e.titulo)); });
+    if (evs.length > 3) c.appendChild(no('span','',' +' + (evs.length - 3)));
+    c.onclick = function(){ ancora = t; trocar('dia'); };
+    g.appendChild(c);
+  })(t);
+}
+
+function desenhar(){
+  cada('[data-v]', function(b){ b.className = b.getAttribute('data-v') === visao ? 'ativo' : ''; });
+  var d = br(ancora === null ? agora() : ancora), t = el('titulo');
+  if (visao === 'mes') t.textContent = MESES[d.getUTCMonth()] + ' ' + d.getUTCFullYear();
+  else if (visao === 'dia') t.textContent = DIAS[d.getUTCDay()] + ', ' + d.getUTCDate() + '/' + (d.getUTCMonth()+1);
+  else t.textContent = 'a partir de ' + d.getUTCDate() + '/' + (d.getUTCMonth()+1);
+  el('grade').style.display = visao === 'mes' ? 'grid' : 'none';
+  el('longa').style.display = visao === 'mes' ? 'none' : 'block';
+  if (!ler('url')) return;
+  listar(el('mini'));
+  if (visao === 'mes') desenharGrade(); else listar(el('longa'));
+}
+
+function trocar(v){ visao = v; eventos = []; desenhar(); atualizar(); }
+
+function andar(passo){
+  var base = ancora === null ? inicioDia(agora()) : ancora, d = br(base);
+  if (visao === 'mes') ancora = Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + passo, 1) + TRES;
+  else ancora = base + passo * (visao === 'semana' ? 7 : 1) * DIA;
+  trocar(visao);
+}
+
+// ---------- criar, editar e excluir ----------
+function mostrarCamada(id, sim){ el(id).className = 'camada' + (sim ? ' aberta' : ''); }
+
+function abrirForm(e){
+  if (!ler('url')) { alert('Configure a agenda primeiro'); return; }
+  if (e && e.repete) { alert('Evento que se repete: altere pelo Google Agenda, para não mexer errado na série.'); return; }
+  editando = e || null;
+  var base = ancora === null ? agora() : ancora;
+  el('ftit').textContent = e ? 'Editar evento' : 'Novo evento';
+  el('ft').value = e ? e.titulo : '';
+  el('fd').value = iso(e ? e.inicio : base);
+  el('fa').checked = e ? e.diaTodo : false;
+  el('fi').value = e && !e.diaTodo ? hm(e.inicio) : '09:00';
+  el('ff').value = e && !e.diaTodo ? hm(e.fim) : '10:00';
+  el('horas').style.display = el('fa').checked ? 'none' : 'block';
+  el('excluir').style.display = e ? '' : 'none';
+  mostrarCamada('form', true);
+}
+
+function ms(data, hora){
+  var d = data.split('-'), h = hora.split(':');
+  return Date.UTC(+d[0], d[1] - 1, +d[2], +h[0], +h[1]) + TRES;
+}
+
+function enviar(params){
+  if (ocupado) return;
+  ocupado = true; el('salvar').textContent = 'Aguarde...';
+  function livre(){ ocupado = false; el('salvar').textContent = 'Salvar'; }
+  chamar(params, function(r){
+    livre();
+    if (!r.ok) { alert(r.erro === true ? 'Senha incorreta' : (r.erro || 'Atualize o Apps Script (nova versão)')); return; }
+    mostrarCamada('form', false); atualizar();
+  }, function(){ livre(); alert('Sem resposta. Confira na agenda antes de tentar de novo.'); });
+}
+
+el('salvar').onclick = function(){
+  var titulo = el('ft').value.trim(), data = el('fd').value, todo = el('fa').checked;
+  if (!titulo || !data) { alert('Preencha título e data'); return; }
+  var p = { acao: editando ? 'editar' : 'criar', titulo: titulo, data: data, diaTodo: todo ? 1 : 0 };
+  if (!todo) {
+    if (!el('fi').value || !el('ff').value) { alert('Preencha os horários'); return; }
+    p.inicio = ms(data, el('fi').value); p.fim = ms(data, el('ff').value);
+    if (p.fim <= p.inicio) p.fim += DIA;
+  }
+  if (editando) { p.id = editando.id; p.original = editando.inicio; }
+  enviar(p);
+};
+el('excluir').onclick = function(){
+  var extra = editando.convidados ? ' Ele tem convidados e pode sumir pra eles também.' : '';
+  if (confirm('Excluir "' + editando.titulo + '"?' + extra)) enviar({ acao: 'excluir', id: editando.id, original: editando.inicio });
+};
+el('cancelar').onclick = function(){ mostrarCamada('form', false); };
+el('fa').onchange = function(){ el('horas').style.display = this.checked ? 'none' : 'block'; };
+
+// ---------- botões ----------
+cada('[data-v]', function(b){ b.onclick = function(){ trocar(b.getAttribute('data-v')); }; });
+el('abrir').onclick = function(){ mostrarCamada('cheia', true); desenhar(); };
+el('sair').onclick = function(){ mostrarCamada('cheia', false); ancora = null; trocar(visao); };
+el('ant').onclick = function(){ andar(-1); };
+el('prox').onclick = function(){ andar(1); };
+el('atual').onclick = function(){ ancora = null; trocar(visao); };
+el('novo').onclick = el('novo2').onclick = function(){ abrirForm(null); };
+el('bfundo').onclick = function(){ mostrarCamada('fundos', true); };
+el('fechar').onclick = function(){ mostrarCamada('fundos', false); };
+function usarFundo(f){ gravar('fundo', f); ultimoFundo = null; aplicarFundo(); mostrarCamada('fundos', false); }
+cada('[data-f]', function(b){ b.onclick = function(){ usarFundo(b.getAttribute('data-f')); }; });
+el('link').onclick = function(){
+  var u = prompt('Link direto da imagem (https)', '');
+  if (u && gravar('foto', u.trim().replace(/"/g, '%22'))) usarFundo('foto');
+};
+el('foto').onchange = function(){
+  var arq = this.files[0], campo = this;
+  if (!arq) return;
+  var leitor = new FileReader();
+  leitor.onload = function(){
+    var img = new Image();
+    img.onload = function(){
+      var k = Math.min(1, 1280 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+      c.width = img.width * k; c.height = img.height * k;
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      if (gravar('foto', c.toDataURL('image/jpeg', 0.75))) usarFundo('foto');
+      else alert('Não coube na memória, tente outra foto');
+      campo.value = '';
+    };
+    img.src = leitor.result;
+  };
+  leitor.readAsDataURL(arq);
+};
 el('cfg').onclick = function(){
   var url = prompt('Link do Apps Script (termina em /exec)', ler('url'));
   if (url === null) return;
   var senha = prompt('Senha do painel', ler('senha'));
   if (senha === null) return;
-  try { localStorage.setItem('url', url.trim()); localStorage.setItem('senha', senha); } catch(e) {}
-  agenda();
+  gravar('url', url.trim()); gravar('senha', senha);
+  atualizar();
 };
 
-relogio(); clima(); agenda();
+relogio(); desenhar(); climaDireto(); atualizar();
 setInterval(relogio, 1000);
-setInterval(clima, 15 * 60 * 1000);
-setInterval(agenda, 5 * 60 * 1000);
+setInterval(climaDireto, 15 * 60 * 1000);
+setInterval(atualizar, 5 * 60 * 1000);
 </script>
 </body>
 </html>
