@@ -15,7 +15,20 @@ button.ativo{background:#8fd6ff;color:#06243a}
 #tela,.camada{position:fixed;top:0;left:0;right:0;bottom:0}
 #tela{display:-webkit-flex;display:flex;padding:4vmin;background-size:cover;background-position:center}
 #esq{width:64%;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;-webkit-justify-content:space-between;justify-content:space-between;padding-right:3vmin}
-#dir{width:36%;-webkit-align-self:flex-start;align-self:flex-start;max-height:62%;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;background:rgba(0,0,0,.28);border-radius:3vmin;padding:3vmin;min-height:0}
+#dir{width:36%;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;-webkit-justify-content:space-between;justify-content:space-between;min-height:0}
+.cartao{display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;background:rgba(0,0,0,.28);border-radius:3vmin;padding:3vmin;min-height:0}
+#agenda{max-height:58%}
+#som{-webkit-flex-shrink:0;flex-shrink:0;padding:2.4vmin 3vmin}
+#faixa{font-size:2.8vmin;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#onde{font-size:2.2vmin;color:#b9d3e8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:1.2vmin}
+.controles{display:-webkit-flex;display:flex}
+.controles button{-webkit-flex:1;flex:1;margin-right:1vmin;font-size:3.6vmin;height:9vmin;padding:0}
+.controles button:last-child{margin-right:0}
+#abrirsom{width:100%;font-size:2.6vmin;margin-top:1.2vmin}
+#tocador .barra{font-size:3vmin}
+#tocador .barra button{margin:0 1.4vmin 1.4vmin 0}
+#vol{display:inline-block;min-width:12vmin;text-align:center;margin-right:1.4vmin}
+#tocador #sairsom{margin:0 0 1.4vmin auto;background:#ff5a5f;color:#fff;font-weight:600;font-size:3.4vmin;padding:2.4vmin 5vmin}
 #hora{font-size:18vmin;font-weight:200;line-height:1}
 #data{font-size:3.4vmin;color:#8fd6ff}
 #temp{font-size:10vmin;font-weight:200;line-height:1}
@@ -51,8 +64,10 @@ button.ativo{background:#8fd6ff;color:#06243a}
 .caixa .barra{margin-top:2vmin}
 @media (orientation:portrait){
 #tela{-webkit-flex-direction:column;flex-direction:column}
-#esq{width:100%;height:68%;padding:0 0 2vmin}
-#dir{width:100%;max-height:32%}
+#esq{width:100%;height:66%;padding:0 0 2vmin}
+#dir{width:100%;height:34%;-webkit-flex-direction:row;flex-direction:row}
+#agenda{width:52%;max-height:100%}
+#som{width:46%;-webkit-align-self:flex-start;align-self:flex-start}
 }
 </style>
 </head>
@@ -64,11 +79,29 @@ button.ativo{background:#8fd6ff;color:#06243a}
     <div id="luzes"></div>
   </div>
   <div id="dir">
+   <div id="agenda" class="cartao">
     <div class="titulo">Hoje</div>
     <div id="mini" class="lista"><div class="vazio">Toque em configurar</div></div>
     <button id="abrir">⤢ Abrir agenda</button>
     <div class="rodape"><button id="bfundo">fundo</button><button id="cfg">configurar</button></div>
+   </div>
+   <div id="som" class="cartao">
+    <div id="faixa">Música</div><div id="onde"></div>
+    <div class="controles"><button data-c="anterior">⏮&#xFE0E;</button><button data-c="play">▶&#xFE0E;</button><button data-c="proxima">⏭&#xFE0E;</button></div>
+    <button id="abrirsom">♫ Onde tocar, volume e playlists</button>
+   </div>
   </div>
+</div>
+
+<div id="tocador" class="camada">
+  <div class="barra"><span class="titulo">Música</span><button id="sairsom">✕ Sair</button></div>
+  <div id="falantes" class="barra"></div>
+  <div class="barra">
+    <button data-c="anterior">⏮&#xFE0E;</button><button data-c="play">▶&#xFE0E;</button><button data-c="proxima">⏭&#xFE0E;</button>
+    <button id="menos">Volume −</button><span id="vol"></span><button id="mais">Volume ＋</button>
+  </div>
+  <div id="faixa2" class="vazio"></div>
+  <div id="listas" class="lista"></div>
 </div>
 
 <div id="cheia" class="camada">
@@ -274,6 +307,89 @@ function acender(nome, ligar){
   }, function(){ mudando = false; alert('Sem resposta'); luzes(); });
 }
 
+// ---------- música (Spotify) ----------
+var som = { aparelhos: [], playlists: [], tocando: null }, versaoSom = 0, enviandoSom = false;
+
+function escolhido(){
+  var salvo = ler('falante'), a = som.aparelhos.filter(function(x){ return x.nome === salvo; })[0];
+  if (a) return a;
+  return som.aparelhos.filter(function(x){ return x.ativo; })[0] || som.aparelhos[0] || null;
+}
+function tocandoAqui(){
+  var a = escolhido(), t = som.tocando;
+  return !!(a && t && t.tocando && t.aparelho === a.nome);
+}
+
+function desenharSom(){
+  var a = escolhido(), t = som.tocando;
+  var texto = t ? t.musica + ' · ' + t.artista : 'Nada tocando';
+  el('faixa').textContent = texto;
+  el('onde').textContent = a ? 'em ' + a.nome : '';
+  el('faixa2').textContent = texto + (t && t.tocando ? ' (tocando em ' + t.aparelho + ')' : '');
+  cada('[data-c="play"]', function(b){ b.textContent = tocandoAqui() ? '❚❚' : '▶\uFE0E'; });
+  el('vol').textContent = a && a.volume !== null ? a.volume + '%' : '--';
+  var f = el('falantes'); f.innerHTML = '';
+  som.aparelhos.forEach(function(x){
+    var b = no('button', a && x.nome === a.nome ? 'ativo' : '', x.nome);
+    b.onclick = function(){ gravar('falante', x.nome); desenharSom(); if (som.tocando && som.tocando.tocando) comando('tocar'); };
+    f.appendChild(b);
+  });
+  var l = el('listas'), topo = l.scrollTop; l.innerHTML = '';
+  som.playlists.forEach(function(p){
+    var b = no('button', 'ev', p.nome);
+    b.onclick = function(){ comando('tocar', { uri: p.uri }); };
+    l.appendChild(b);
+  });
+  l.scrollTop = topo;
+}
+
+function estadoSom(){
+  if (!ler('url') || enviandoSom) return;
+  var versao = versaoSom;
+  chamar({ acao: 'musica', cmd: 'estado' }, function(r){
+    if (versao !== versaoSom) return; // resposta antiga
+    if (!r.aparelhos) { el('faixa').textContent = 'Música indisponível'; el('onde').textContent = r.erro === true ? 'senha incorreta' : r.erro || 'atualize o Apps Script'; return; }
+    som = r; desenharSom();
+  }, function(){ el('onde').textContent = 'sem resposta'; });
+}
+
+function comando(cmd, extra){
+  var a = escolhido(), k;
+  if (!a) { alert('Nenhuma Alexa encontrada. Diga "Alexa, toca Spotify" e tente de novo.'); return; }
+  if (enviandoSom) return;
+  enviandoSom = true; versaoSom++;
+  var p = { acao: 'musica', cmd: cmd, aparelho: a.nome };
+  for (k in extra) p[k] = extra[k];
+  el('onde').textContent = 'enviando...';
+  chamar(p, function(r){
+    enviandoSom = false;
+    if (!r.ok) { alert(r.erro === true ? 'Senha incorreta' : r.erro || 'Atualize o Apps Script (nova versão)'); desenharSom(); estadoSom(); return; }
+    // o Spotify demora um instante para refletir a mudança
+    if (cmd === 'pausar' && som.tocando) som.tocando.tocando = false;
+    if (cmd === 'tocar') { if (!som.tocando) som.tocando = { musica: 'Tocando', artista: a.nome }; som.tocando.tocando = true; som.tocando.aparelho = a.nome; }
+    if (cmd === 'volume') a.volume = extra.valor;
+    desenharSom();
+    setTimeout(estadoSom, 2000);
+  }, function(){ enviandoSom = false; alert('Sem resposta'); estadoSom(); });
+}
+
+function volume(passo){
+  var a = escolhido();
+  if (!a) return;
+  comando('volume', { valor: Math.max(0, Math.min(100, (a.volume === null ? 30 : a.volume) + passo)) });
+}
+
+cada('[data-c]', function(b){ b.onclick = function(){
+  var c = b.getAttribute('data-c');
+  comando(c === 'play' ? (tocandoAqui() ? 'pausar' : 'tocar') : c);
+}; });
+el('menos').onclick = function(){ volume(-10); };
+el('mais').onclick = function(){ volume(10); };
+el('abrirsom').onclick = function(){ mostrarCamada('tocador', true); desenharSom(); estadoSom(); };
+el('sairsom').onclick = function(){ mostrarCamada('tocador', false); };
+setInterval(estadoSom, 30000);
+estadoSom();
+
 // ---------- desenho da agenda ----------
 function doDia(ms){
   return eventos.filter(function(e){ return e.inicio < ms + DIA && (e.fim > ms || e.inicio >= ms); });
@@ -468,7 +584,7 @@ el('cfg').onclick = function(){
   var senha = prompt('Senha do painel', ler('senha'));
   if (senha === null) return;
   gravar('url', url.trim()); gravar('senha', senha);
-  atualizar(); luzes();
+  atualizar(); luzes(); estadoSom();
 };
 
 relogio(); desenhar(); climaDireto(); atualizar(); luzes();
