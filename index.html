@@ -20,7 +20,14 @@ button.ativo{background:#8fd6ff;color:#06243a}
 #agenda{max-height:58%}
 #som{-webkit-flex-shrink:0;flex-shrink:0;padding:2.4vmin 3vmin}
 #faixa{font-size:2.8vmin;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#onde{font-size:2.2vmin;color:#b9d3e8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:1.2vmin}
+#artista,#onde{font-size:2.2vmin;color:#b9d3e8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#onde{color:#8fd6ff}
+.agora{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;margin-bottom:1.4vmin;-webkit-flex-shrink:0;flex-shrink:0}
+.info{-webkit-flex:1;flex:1;min-width:0}
+#capa,#capa2{display:none;width:12vmin;height:12vmin;border-radius:1.4vmin;margin-right:1.8vmin}
+#listas .ev{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center}
+#listas img{width:9vmin;height:9vmin;border-radius:1vmin;margin-right:2vmin}
+#listas .oculta{opacity:.35}
 .controles{display:-webkit-flex;display:flex}
 .controles button{-webkit-flex:1;flex:1;margin-right:1vmin;font-size:3.6vmin;height:9vmin;padding:0}
 .controles button:last-child{margin-right:0}
@@ -86,7 +93,7 @@ button.ativo{background:#8fd6ff;color:#06243a}
     <div class="rodape"><button id="bfundo">fundo</button><button id="cfg">configurar</button></div>
    </div>
    <div id="som" class="cartao">
-    <div id="faixa">Música</div><div id="onde"></div>
+    <div class="agora"><img id="capa" alt=""><div class="info"><div id="faixa">Música</div><div id="artista"></div><div id="onde"></div></div></div>
     <div class="controles"><button data-c="anterior">⏮&#xFE0E;</button><button data-c="play">▶&#xFE0E;</button><button data-c="proxima">⏭&#xFE0E;</button></div>
     <button id="abrirsom">♫ Onde tocar, volume e playlists</button>
    </div>
@@ -100,7 +107,8 @@ button.ativo{background:#8fd6ff;color:#06243a}
     <button data-c="anterior">⏮&#xFE0E;</button><button data-c="play">▶&#xFE0E;</button><button data-c="proxima">⏭&#xFE0E;</button>
     <button id="menos">Volume −</button><span id="vol"></span><button id="mais">Volume ＋</button>
   </div>
-  <div id="faixa2" class="vazio"></div>
+  <div class="agora"><img id="capa2" alt=""><div class="info vazio" id="faixa2"></div></div>
+  <div class="barra"><button data-aba="recentes">Recentes</button><button data-aba="minhas">Minhas playlists</button><button id="editar">Esconder itens</button></div>
   <div id="listas" class="lista"></div>
 </div>
 
@@ -308,7 +316,42 @@ function acender(nome, ligar){
 }
 
 // ---------- música (Spotify) ----------
-var som = { aparelhos: [], playlists: [], tocando: null }, versaoSom = 0, enviandoSom = false;
+var som = { aparelhos: [], playlists: [], recentes: [], tocando: null }, versaoSom = 0, enviandoSom = false;
+var aba = 'recentes', editandoLista = false, listaDesenhada = '';
+
+function ocultas(){ try { return JSON.parse(ler('ocultas')) || {}; } catch(e) { return {}; } }
+function imagem(id, url){
+  var i = el(id);
+  if (url && i.getAttribute('src') !== url) i.src = url;
+  i.style.display = url ? 'block' : 'none';
+}
+
+function desenharListas(){
+  var itens = aba === 'recentes' ? som.recentes : som.playlists, fora = ocultas();
+  var assinatura = JSON.stringify([aba, editandoLista, itens, fora]);
+  cada('[data-aba]', function(b){ b.className = b.getAttribute('data-aba') === aba ? 'ativo' : ''; });
+  el('editar').textContent = editandoLista ? '✓ Pronto' : 'Esconder itens';
+  el('editar').className = editandoLista ? 'ativo' : '';
+  if (assinatura === listaDesenhada) return; // evita piscar e perder a rolagem
+  listaDesenhada = assinatura;
+  var l = el('listas'); l.innerHTML = '';
+  if (!itens) { l.appendChild(no('div','vazio','Falta autorizar o Spotify de novo para ver as recentes')); return; }
+  if (editandoLista) l.appendChild(no('div','vazio','Toque para esconder ou mostrar'));
+  itens.forEach(function(p){
+    if (fora[p.uri] && !editandoLista) return;
+    var b = no('button', 'ev' + (fora[p.uri] ? ' oculta' : ''));
+    if (p.capa) { var i = no('img'); i.src = p.capa; b.appendChild(i); }
+    b.appendChild(no('span', '', p.nome + (fora[p.uri] ? ' (escondida)' : '')));
+    b.onclick = function(){
+      if (!editandoLista) { comando('tocar', { uri: p.uri }); return; }
+      var o = ocultas();
+      if (o[p.uri]) delete o[p.uri]; else o[p.uri] = 1;
+      gravar('ocultas', JSON.stringify(o)); desenharListas();
+    };
+    l.appendChild(b);
+  });
+  if (!itens.length) l.appendChild(no('div','vazio','Nada por aqui ainda'));
+}
 
 function escolhido(){
   var salvo = ler('falante'), a = som.aparelhos.filter(function(x){ return x.nome === salvo; })[0];
@@ -323,7 +366,9 @@ function tocandoAqui(){
 function desenharSom(){
   var a = escolhido(), t = som.tocando;
   var texto = t ? t.musica + ' · ' + t.artista : 'Nada tocando';
-  el('faixa').textContent = texto;
+  el('faixa').textContent = t ? t.musica : 'Nada tocando';
+  el('artista').textContent = t ? t.artista : '';
+  imagem('capa', t && t.capa); imagem('capa2', t && t.capa);
   el('onde').textContent = a ? 'em ' + a.nome : '';
   el('faixa2').textContent = texto + (t && t.tocando ? ' (tocando em ' + t.aparelho + ')' : '');
   cada('[data-c="play"]', function(b){ b.textContent = tocandoAqui() ? '❚❚' : '▶\uFE0E'; });
@@ -334,13 +379,7 @@ function desenharSom(){
     b.onclick = function(){ gravar('falante', x.nome); desenharSom(); if (som.tocando && som.tocando.tocando) comando('tocar'); };
     f.appendChild(b);
   });
-  var l = el('listas'), topo = l.scrollTop; l.innerHTML = '';
-  som.playlists.forEach(function(p){
-    var b = no('button', 'ev', p.nome);
-    b.onclick = function(){ comando('tocar', { uri: p.uri }); };
-    l.appendChild(b);
-  });
-  l.scrollTop = topo;
+  desenharListas();
 }
 
 function estadoSom(){
@@ -383,10 +422,12 @@ cada('[data-c]', function(b){ b.onclick = function(){
   var c = b.getAttribute('data-c');
   comando(c === 'play' ? (tocandoAqui() ? 'pausar' : 'tocar') : c);
 }; });
+cada('[data-aba]', function(b){ b.onclick = function(){ aba = b.getAttribute('data-aba'); desenharListas(); }; });
+el('editar').onclick = function(){ editandoLista = !editandoLista; desenharListas(); };
 el('menos').onclick = function(){ volume(-10); };
 el('mais').onclick = function(){ volume(10); };
 el('abrirsom').onclick = function(){ mostrarCamada('tocador', true); desenharSom(); estadoSom(); };
-el('sairsom').onclick = function(){ mostrarCamada('tocador', false); };
+el('sairsom').onclick = function(){ editandoLista = false; mostrarCamada('tocador', false); };
 setInterval(estadoSom, 30000);
 estadoSom();
 
